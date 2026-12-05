@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5d6d3">
+    <title>House of Milk</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&amp;family=Plus+Jakarta+Sans:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              primary: "#d47a8e",
+              "background-light": "#fdf8f9",
+              "background-dark": "#1a1215",
+              "rose-surface": "#f7ebee",
+              "rose-surface-dark": "#2a1e22",
+            },
+            fontFamily: {
+              display: ["Playfair Display", "serif"],
+              sans: ["Plus Jakarta Sans", "sans-serif"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #51252d;
+        --muted: #86565c;
+        --rose: #f5d6d3;
+        --cream: #fffaf4;
+        --serif: "Playfair Display", "Iowan Old Style", Georgia, serif;
+        --sans: "Plus Jakarta Sans", "Avenir Next", Avenir, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        background: var(--cream);
+        color: var(--ink);
+        font-family: var(--sans);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a { color: inherit; }
+
+      .site-header {
+        position: fixed;
+        z-index: 5;
+        inset: 0 0 auto;
+        display: flex;
+        width: 100%;
+        align-items: center;
+        justify-content: space-between;
+        padding: 17px clamp(22px, 5vw, 76px);
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+      }
+
+      .site-name {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        align-items: flex-start;
+        color: var(--ink);
+        font-family: var(--serif);
+        font-size: clamp(18px, 2vw, 24px);
+        font-weight: 600;
+        letter-spacing: .02em;
+        line-height: 1.05;
+        text-decoration: none;
+        text-shadow: 0 1px 14px rgb(255 250 244 / 55%);
+        transition: opacity .2s ease;
+      }
+
+      .site-tagline {
+        margin-top: 4px;
+        font-family: var(--sans);
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: .12em;
+        line-height: 1.2;
+        text-transform: uppercase;
+      }
+
+      .site-name:hover { opacity: .7; }
+
+      .site-navigation {
+        display: flex;
+        align-items: center;
+        gap: clamp(14px, 2.8vw, 38px);
+      }
+
+      .site-navigation a {
+        color: var(--ink);
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: .12em;
+        text-decoration: none;
+        text-transform: uppercase;
+        transition: opacity .2s ease;
+      }
+
+      .site-navigation a:hover { opacity: .62; }
+
+      .benefit-card { cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
+      .benefit-card:hover { transform: translateY(-4px); }
+      .benefit-card summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        list-style: none;
+        cursor: pointer;
+      }
+      .benefit-card summary::-webkit-details-marker { display: none; }
+      .benefit-card summary::after {
+        content: "+";
+        flex: 0 0 auto;
+        color: #d47a8e;
+        font-size: 24px;
+        font-weight: 300;
+        line-height: 1;
+      }
+      .benefit-card[open] summary::after { content: "−"; }
+      .benefit-card .benefit-details {
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height .25s ease, margin-top .25s ease;
+      }
+      .benefit-card[open] .benefit-details {
+        max-height: 180px;
+        margin-top: 12px;
+      }
+
+      #heritage, #benefits, #testimonials, #order, #contact {
+        scroll-margin-top: 82px;
+      }
+
+      .progress-track {
+        position: fixed;
+        z-index: 6;
+        inset: 0 0 auto;
+        height: 2px;
+        background: rgb(81 37 45 / 12%);
+      }
+
+      .progress-fill {
+        width: 100%;
+        height: 100%;
+        transform: scaleX(0);
+        transform-origin: left center;
+        background: #8d3e50;
+      }
+
+      .experience {
+        position: relative;
+        height: 420svh;
+        background: var(--rose);
+      }
+
+      .stage {
+        position: sticky;
+        top: 0;
+        height: 100svh;
+        min-height: 520px;
+        overflow: hidden;
+        isolation: isolate;
+        background: var(--rose);
+      }
+
+      .sequence {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+      }
+
+      .stage::after {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        content: "";
+        pointer-events: none;
+        background:
+          linear-gradient(90deg, rgb(255 242 237 / 45%), transparent 58%),
+          linear-gradient(0deg, rgb(80 31 39 / 13%), transparent 32%);
+      }
+
+      .loading {
+        position: absolute;
+        z-index: 4;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        background: var(--rose);
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        transition: opacity .45s ease, visibility .45s ease;
+      }
+
+      .loading.is-ready {
+        visibility: hidden;
+        opacity: 0;
+      }
+
+      .loading.is-error {
+        background: #fff6f3;
+        color: #842d43;
+      }
+
+      .story-beat {
+        position: absolute;
+        z-index: 1;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        padding: 120px clamp(28px, 12vw, 180px);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity .15s linear;
+      }
+
+      .story-beat--intro {
+        justify-content: flex-start;
+        opacity: 1;
+      }
+
+      .story-beat--pour {
+        justify-content: flex-end;
+        text-align: right;
+      }
+
+      .story-beat--bottle {
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: clamp(100px, 15vh, 160px);
+        text-align: center;
+      }
+
+      .story-copy { max-width: 470px; }
+
+      .eyebrow {
+        margin: 0 0 21px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .25em;
+        line-height: 1.6;
+        text-transform: uppercase;
+      }
+
+      h1, h2, p { margin-top: 0; }
+
+      h1, h2 {
+        font-family: var(--serif);
+        font-weight: 400;
+        letter-spacing: -.045em;
+      }
+
+      h1 {
+        max-width: 500px;
+        margin-bottom: 21px;
+        font-size: clamp(56px, 8.5vw, 116px);
+        line-height: .91;
+      }
+
+      .lead {
+        max-width: 330px;
+        margin-bottom: 0;
+        color: #693b42;
+        font-size: clamp(13px, 1.2vw, 16px);
+        line-height: 1.8;
+      }
+
+      .story-beat--pour .lead { margin-left: auto; }
+
+      .story-beat--pour h2,
+      .story-beat--bottle h2 {
+        margin-bottom: 15px;
+        font-size: clamp(38px, 5.2vw, 70px);
+        line-height: .98;
+      }
+
+      .story-beat--bottle .story-copy { max-width: 600px; }
+      .story-beat--bottle .lead { margin-inline: auto; }
+
+      .scroll-cue {
+        position: absolute;
+        z-index: 2;
+        bottom: 35px;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #6a3941;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        transform: translateX(-50%);
+        transition: opacity .2s ease;
+      }
+
+      .scroll-cue::after {
+        width: 34px;
+        height: 1px;
+        content: "";
+        background: currentColor;
+        transform-origin: left;
+        animation: cue 1.5s ease-in-out infinite;
+      }
+
+      @keyframes cue {
+        0%, 100% { transform: scaleX(.55); opacity: .5; }
+        50% { transform: scaleX(1); opacity: 1; }
+      }
+
+      @media (max-width: 650px) {
+        .site-header { padding: 14px 18px; }
+        .site-navigation { gap: clamp(8px, 2vw, 14px); }
+        .site-navigation a { font-size: 8px; letter-spacing: .08em; }
+        .site-name { font-size: 17px; }
+        .site-tagline { font-size: 7px; }
+        .stage { min-height: 500px; }
+        .story-beat { padding: 110px 27px 90px; }
+        .story-beat--intro { align-items: flex-start; padding-top: 25svh; }
+        .story-beat--pour { align-items: flex-end; padding-bottom: 17svh; }
+        .story-beat--bottle { padding-bottom: 15svh; }
+        .story-beat--intro h1 { font-size: clamp(58px, 17vw, 86px); }
+        .story-beat--intro .lead { max-width: 280px; }
+        .story-beat--pour .story-copy { max-width: 270px; }
+        .scroll-cue { bottom: 25px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body class="bg-background-light text-neutral-800 font-sans antialiased selection:bg-primary/20">
+    <div class="progress-track" aria-hidden="true"><div class="progress-fill"></div></div>
+    <header class="site-header">
+      <a class="site-name" href="#top">
+        <span>House of Milk</span>
+        <span class="site-tagline">Taste to Every buds</span>
+      </a>
+      <nav class="site-navigation" aria-label="Main navigation">
+        <a href="#heritage">Story</a>
+        <a href="#benefits">Benefits</a>
+        <a href="#testimonials">Reviews</a>
+        <a href="#order">Subscribe</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="experience" id="story" aria-label="Rosé milk, brought to life as you scroll">
+        <div class="stage">
+          <canvas class="sequence" aria-label="A rosy milk splash reveals a bottle of Rosé Milk"></canvas>
+          <div class="loading" role="status" aria-live="polite">Preparing something lovely…</div>
+
+          <div class="story-beat story-beat--intro">
+            <div class="story-copy">
+              <p class="eyebrow">A little lovely, a little nostalgic</p>
+              <h1>Make room<br>for rosy.</h1>
+              <p class="lead">A familiar favorite, dressed up for the everyday. Take a little scroll and watch the good stuff unfold.</p>
+            </div>
+          </div>
+
+          <div class="story-beat story-beat--pour">
+            <div class="story-copy">
+              <p class="eyebrow">A softer kind of sweet</p>
+              <h2>One little<br>moment of magic.</h2>
+              <p class="lead">Silky pink swirls, a hint of rose, and the kind of small joy worth slowing down for.</p>
+            </div>
+          </div>
+
+          <div class="story-beat story-beat--bottle">
+            <div class="story-copy">
+              <p class="eyebrow">Say hello to your new old favorite</p>
+              <h2>Rosé Milk.</h2>
+              <p class="lead">A pretty-in-pink pour made for your sweetest little pause.</p>
+            </div>
+          </div>
+
+          <div class="scroll-cue" aria-hidden="true">Scroll to pour</div>
+        </div>
+      </section>
+
+      <section class="py-24 px-6 bg-rose-surface/30 border-y border-primary/10" id="heritage">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+          <div class="lg:col-span-6 space-y-6">
+            <p class="text-xs uppercase tracking-widest text-primary font-semibold">Our Heritage</p>
+            <h2 class="text-3xl sm:text-5xl font-bold tracking-tight">Rooted in tradition, perfected for today.</h2>
+            <p class="text-neutral-600 font-light leading-relaxed">
+              At Rosé Milk, we believe the loveliest things begin with thoughtful ingredients. Inspired by hand-harvested Damask rose petals and the comfort of fresh, creamy milk, every bottle brings a little floral sweetness to your day.
+            </p>
+            <div class="grid grid-cols-2 gap-6 pt-4">
+              <div class="border-l-2 border-primary pl-4">
+                <p class="font-display text-3xl font-bold text-primary">100%</p>
+                <p class="text-sm text-neutral-500 mt-1">Rose-kissed goodness</p>
+              </div>
+              <div class="border-l-2 border-primary pl-4">
+                <p class="font-display text-3xl font-bold text-primary">Made</p>
+                <p class="text-sm text-neutral-500 mt-1">For little everyday joys</p>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-6">
+            <div class="aspect-[4/3] rounded-3xl overflow-hidden shadow-2xl border border-primary/20 bg-primary/10">
+              <img
+                alt="Rosé Milk bottle surrounded by a swirl of pink milk"
+                class="w-full h-full object-cover"
+                loading="lazy"
+                src="frames/frame_49_delay-0.1s.jpg">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-24 px-6 max-w-7xl mx-auto" id="benefits">
+        <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+          <p class="text-xs uppercase tracking-widest text-primary font-semibold">The little things</p>
+          <h2 class="text-3xl sm:text-4xl font-bold">Made with care, meant to be enjoyed</h2>
+          <p class="text-neutral-600 font-light">A thoughtful take on a much-loved treat, made for slow sips and bright little breaks.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <details class="benefit-card p-8 rounded-3xl bg-white border border-primary/10 shadow-lg">
+            <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6">
+              <span class="material-symbols-outlined text-2xl" aria-hidden="true">spa</span>
+            </div>
+            <summary>
+              <span class="font-display text-xl font-bold">A delicate rose note</span>
+            </summary>
+            <div class="benefit-details">
+              <p class="text-neutral-600 text-sm font-light leading-relaxed">A soft floral aroma brings a little something special to every sip. The gentle rose flavor is balanced with creamy milk for a smooth, fragrant finish.</p>
+            </div>
+          </details>
+          <details class="benefit-card p-8 rounded-3xl bg-white border border-primary/10 shadow-lg">
+            <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6">
+              <span class="material-symbols-outlined text-2xl" aria-hidden="true">local_drink</span>
+            </div>
+            <summary>
+              <span class="font-display text-xl font-bold">Creamy and comforting</span>
+            </summary>
+            <div class="benefit-details">
+              <p class="text-neutral-600 text-sm font-light leading-relaxed">Smooth, cool, and just right for a moment that’s yours. Serve it chilled to enjoy its rich texture and soft sweetness at their best.</p>
+            </div>
+          </details>
+          <details class="benefit-card p-8 rounded-3xl bg-white border border-primary/10 shadow-lg">
+            <div class="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6">
+              <span class="material-symbols-outlined text-2xl" aria-hidden="true">favorite</span>
+            </div>
+            <summary>
+              <span class="font-display text-xl font-bold">A little everyday joy</span>
+            </summary>
+            <div class="benefit-details">
+              <p class="text-neutral-600 text-sm font-light leading-relaxed">An easy way to make an ordinary afternoon feel a little lovelier. Pair it with quiet moments, conversations, or a favorite treat.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section class="py-24 px-6 bg-rose-surface/20 border-t border-primary/10" id="testimonials">
+        <div class="max-w-7xl mx-auto">
+          <div class="text-center max-w-2xl mx-auto mb-16 space-y-4">
+            <p class="text-xs uppercase tracking-widest text-primary font-semibold">Kind words</p>
+            <h2 class="text-3xl sm:text-4xl font-bold">A little love from our community</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <article class="p-8 rounded-3xl bg-white border border-primary/10 shadow-sm flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex text-primary space-x-1" aria-label="5 out of 5 stars">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                </div>
+                <p class="text-neutral-600 italic font-light text-sm leading-relaxed">“A lovely little treat. The gentle rose flavor makes my afternoon coffee break feel special.”</p>
+              </div>
+              <p class="pt-6 mt-6 border-t border-neutral-100 font-semibold text-sm">Elena S.</p>
+            </article>
+            <article class="p-8 rounded-3xl bg-white border border-primary/10 shadow-sm flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex text-primary space-x-1" aria-label="5 out of 5 stars">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                </div>
+                <p class="text-neutral-600 italic font-light text-sm leading-relaxed">“Beautifully creamy, not too sweet, and the bottle is as charming as the drink.”</p>
+              </div>
+              <p class="pt-6 mt-6 border-t border-neutral-100 font-semibold text-sm">Marcus C.</p>
+            </article>
+            <article class="p-8 rounded-3xl bg-white border border-primary/10 shadow-sm flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex text-primary space-x-1" aria-label="5 out of 5 stars">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                </div>
+                <p class="text-neutral-600 italic font-light text-sm leading-relaxed">“It’s become my favorite little wind-down ritual. A sip of something soft and sweet.”</p>
+              </div>
+              <p class="pt-6 mt-6 border-t border-neutral-100 font-semibold text-sm">Amna</p>
+            </article>
+            <article class="p-8 rounded-3xl bg-white border border-primary/10 shadow-sm flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex text-primary space-x-1" aria-label="5 out of 5 stars">
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                  <span class="material-symbols-outlined text-lg" aria-hidden="true">star</span>
+                </div>
+                <p class="text-neutral-600 italic font-light text-sm leading-relaxed">“A refreshing and delightful treat that makes every sip feel special.”</p>
+              </div>
+              <p class="pt-6 mt-6 border-t border-neutral-100 font-semibold text-sm">Sara</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-24 px-6 relative overflow-hidden" id="order">
+        <div class="max-w-4xl mx-auto rounded-[2.55rem] bg-primary text-white p-10 sm:p-16 text-center relative shadow-2xl overflow-hidden">
+          <div class="absolute -right-20 -bottom-20 w-80 h-80 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+          <h2 class="text-3xl sm:text-5xl font-bold mb-4">A little rosy in your inbox</h2>
+          <p class="text-white/90 font-light max-w-xl mx-auto mb-8 text-sm sm:text-base">
+            Sign up for sweet notes, new little things, and a first look at what’s next.
+          </p>
+          <form class="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onsubmit="event.preventDefault(); alert('Thanks for joining Rosé Milk.');">
+            <label class="sr-only" for="email">Email address</label>
+            <input id="email" class="flex-1 px-6 py-4 rounded-full bg-white/10 border border-white/20 text-white placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white text-sm" placeholder="Enter your email address" required type="email">
+            <button class="px-8 py-4 rounded-full bg-white text-primary font-semibold text-sm tracking-wide hover:bg-neutral-100 transition-colors shadow-lg" type="submit">
+              Sign me up
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bg-neutral-900 text-neutral-400 py-12 px-6 border-t border-neutral-800" id="contact">
+      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-light">
+        <a class="font-display text-xl text-white" href="#top">House of Milk</a>
+        <p>© 2026 House of Milk. A softer kind of sweet.</p>
+        <a class="hover:text-white transition-colors" href="mailto:hello@rosemilk.example">Get in touch</a>
+      </div>
+    </footer>
+
+    <script>
+      (() => {
+        const frameCount = 80;
+        const canvas = document.querySelector(".sequence");
+        const context = canvas.getContext("2d", { alpha: false });
+        const loading = document.querySelector(".loading");
+        const experience = document.querySelector(".experience");
+        const progressFill = document.querySelector(".progress-fill");
+        const intro = document.querySelector(".story-beat--intro");
+        const pour = document.querySelector(".story-beat--pour");
+        const bottle = document.querySelector(".story-beat--bottle");
+        const scrollCue = document.querySelector(".scroll-cue");
+        const frames = [];
+        let currentFrame = -1;
+        let renderQueued = false;
+
+        const framePath = (index) =>
+          `frames/frame_${String(index).padStart(2, "0")}_delay-0.1s.jpg`;
+
+        const loadFrame = (index) => new Promise((resolve, reject) => {
+          const image = new Image();
+          image.onload = () => resolve(image);
+          image.onerror = () => reject(new Error(`Could not load ${framePath(index)}`));
+          image.src = framePath(index);
+          frames[index] = image;
+        });
+
+        const drawFrame = (index) => {
+          if (!context || !frames[index] || currentFrame === index) return;
+          const image = frames[index];
+          const width = canvas.width;
+          const height = canvas.height;
+          const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+          const drawWidth = image.naturalWidth * scale;
+          const drawHeight = image.naturalHeight * scale;
+          context.clearRect(0, 0, width, height);
+          context.drawImage(image, (width - drawWidth) / 2, (height - drawHeight) / 2, drawWidth, drawHeight);
+          currentFrame = index;
+        };
+
+        const setCanvasSize = () => {
+          const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(canvas.clientWidth * pixelRatio);
+          canvas.height = Math.round(canvas.clientHeight * pixelRatio);
+          currentFrame = -1;
+          queueRender();
+        };
+
+        const setOpacity = (element, value) => {
+          element.style.opacity = String(Math.max(0, Math.min(1, value)));
+        };
+
+        const queueRender = () => {
+          if (renderQueued) return;
+          renderQueued = true;
+          requestAnimationFrame(() => {
+            renderQueued = false;
+            const bounds = experience.getBoundingClientRect();
+            const scrollable = experience.offsetHeight - window.innerHeight;
+            const progress = Math.max(0, Math.min(1, -bounds.top / scrollable));
+            const frameIndex = Math.round(progress * (frameCount - 1));
+            drawFrame(frameIndex);
+            progressFill.style.transform = `scaleX(${progress})`;
+            setOpacity(intro, 1 - Math.max(0, Math.min(1, (progress - 0.16) / 0.1)));
+            setOpacity(pour, Math.max(0, 1 - Math.abs(progress - 0.42) / 0.13));
+            setOpacity(bottle, Math.max(0, Math.min(1, (progress - 0.67) / 0.12)));
+            setOpacity(scrollCue, 1 - Math.min(1, progress * 5));
+          });
+        };
+
+        Promise.all(Array.from({ length: frameCount }, (_, index) => loadFrame(index)))
+          .then(() => {
+            loading.classList.add("is-ready");
+            setCanvasSize();
+          })
+          .catch((error) => {
+            loading.textContent = "Some frames could not load. Check the local frames folder and refresh.";
+            loading.classList.add("is-error");
+            console.error(error);
+          });
+
+        const resizeObserver = new ResizeObserver(setCanvasSize);
+        resizeObserver.observe(canvas);
+        window.addEventListener("scroll", queueRender, { passive: true });
+        window.addEventListener("resize", queueRender, { passive: true });
+        queueRender();
+      })();
+    </script>
+  </body>
+</html>
